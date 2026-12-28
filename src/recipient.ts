@@ -1,12 +1,13 @@
 interface Peer {
 	pid: number;
+	sessionId: string | null;
 	title: string | null;
 }
 
 function recipient(args: string, peers: Peer[]) {
 	const match = /^@("(?:[^"\\]|\\.)+"|[^"\s]+)\s+(\S[\s\S]*)$/.exec(args);
 	if (!match) {
-		throw new Error('Usage: /tell @name message or /tell @"session name" message');
+		throw new Error('Usage: /send @name message or /send @"session name" message');
 	}
 
 	const [, token, message] = match;
@@ -24,7 +25,7 @@ function recipient(args: string, peers: Peer[]) {
 		throw new Error(`Ambiguous session ${token}. Use /rename to give it a unique name.`);
 	}
 
-	return { pid: matches[0]!.pid, message: message! };
+	return { peer: matches[0]!, message: message! };
 }
 
 function completions(prefix: string, peers: Peer[]) {

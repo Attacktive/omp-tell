@@ -2,16 +2,16 @@ import { expect, it } from 'bun:test';
 import { completions, recipient } from './recipient.ts';
 
 const peers = [
-	{ pid: 101, title: 'backend' },
-	{ pid: 102, title: 'API Server' },
-	{ pid: 103, title: null }
+	{ pid: 101, sessionId: 'a', title: 'backend' },
+	{ pid: 102, sessionId: 'b', title: 'API Server' },
+	{ pid: 103, sessionId: 'c', title: null }
 ];
 
 it(
 	'preserves the message after a quoted name, including mentions and newlines',
 	() => {
 		expect(recipient('@"API Server" check @backend\n  then report', peers))
-			.toEqual({ pid: 102, message: 'check @backend\n  then report' });
+			.toEqual({ peer: peers[1]!, message: 'check @backend\n  then report' });
 	}
 );
 
@@ -23,7 +23,7 @@ it(
 				.toThrow();
 		}
 
-		expect(() => recipient('@backend check', [...peers, { pid: 104, title: 'backend' }]))
+		expect(() => recipient('@backend check', [...peers, { pid: 104, sessionId: 'd', title: 'backend' }]))
 			.toThrow(/ambiguous/i);
 	}
 );
@@ -31,8 +31,8 @@ it(
 it(
 	'completes names with spaces or quotes and stops completing inside the message',
 	() => {
-		const targets = [...peers, { pid: 104, title: 'a "test"' }];
-		expect(completions('@', targets).map(({ value }) => recipient(`${value} check`, targets).pid))
+		const targets = [...peers, { pid: 104, sessionId: 'd', title: 'a "test"' }];
+		expect(completions('@', targets).map(({ value }) => recipient(`${value} check`, targets).peer.pid))
 			.toEqual([101, 102, 104]);
 
 		expect(completions('@"api s', targets).map(item => item.value))
